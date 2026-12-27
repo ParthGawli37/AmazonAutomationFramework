@@ -16,11 +16,47 @@
 
 ---
 
+# ▶️ Try the Demo
+
+You need **Java 17 or newer** and **Google Chrome**. Maven downloads itself on the first run.
+
+```bash
+git clone https://github.com/ParthGawli37/AmazonAutomationFramework.git
+cd AmazonAutomationFramework
+./mvnw test          # Windows: mvnw.cmd test
+```
+
+Chrome opens two windows at a time and runs 4 shopping scenarios in under a minute. Then open
+`target/ExtentReports/AutomationReport.html` to see each scenario with a screenshot, or
+`target/cucumber-reports/report.html` for every step.
+
+| What to run | Command |
+|---|---|
+| The demo | `./mvnw test` |
+| Without showing the browser | `./mvnw test -Dheadless=true` |
+| In another browser | `./mvnw test -Dbrowser=edge` (or `firefox`) |
+| One group of scenarios | `./mvnw test -Dcucumber.filter.tags="@Negative"` (or `@E2E`, `@EdgeCase`) |
+| On the real Amazon India site | `./mvnw test -Dsite=live` |
+
+Amazon often blocks automated visits, so a live run can fail even when nothing is wrong with the tests.
+
+### Built to keep working
+
+- The tests run against a small practice shop bundled in `src/test/resources/demo-site`, so they do not
+  break when Amazon changes its pages or blocks the browser. The page objects use Amazon's element names.
+- The Maven version and every library version are fixed, so a later run uses the same code as today.
+- Selenium finds the matching browser driver by itself. No driver path is stored in the project.
+- A GitHub Actions workflow runs the demo on every change and once a month.
+
+If a future Chrome is too new for the Selenium version used here, raise `selenium.version` in `pom.xml`.
+
+---
+
 # 📌 Project Overview
 
 The Amazon Automation Framework is a Selenium WebDriver automation project developed using Java, Cucumber BDD, TestNG, Maven, and the Page Object Model (POM) design pattern.
 
-The framework automates key Amazon user journeys including authentication, product search, product selection, and cart management while following industry-standard automation practices.
+The framework automates key Amazon user journeys including product search, cart management, and checkout up to the sign-in page while following industry-standard automation practices.
 
 ---
 
@@ -45,17 +81,15 @@ https://www.amazon.in
 
 ### Automated User Flows
 
-✅ User Login
-
 ✅ Product Search
 
-✅ Product Selection
-
-✅ Product Detail Validation
+✅ Search With No Results
 
 ✅ Add to Cart
 
-✅ Cart Verification
+✅ Cart Count
+
+✅ Checkout up to the Sign-in Page
 
 ---
 
@@ -95,11 +129,9 @@ https://www.amazon.in
 # 📂 Project Structure
 
 ```text
-Amazon_Maven_Framework
+AmazonAutomationFramework
 │
 ├── src
-│
-├── src/main/java
 │
 ├── src/test/java
 │   │
@@ -122,11 +154,15 @@ Amazon_Maven_Framework
 │   │
 │   └── utils
 │       ├── ConfigReader.java
+│       ├── DemoSite.java
 │       ├── ExtentManager.java
 │       ├── RetryAnalyzer.java
 │       └── RetryListener.java
 │
 ├── src/test/resources
+│   │
+│   ├── demo-site
+│   │   └── index.html
 │   │
 │   ├── features
 │   │   └── AmazonTests.feature
@@ -134,7 +170,6 @@ Amazon_Maven_Framework
 │   ├── config.properties
 │   └── log4j2.xml
 │
-├── target
 ├── pom.xml
 ├── testng.xml
 └── README.md
@@ -197,47 +232,12 @@ Amazon_Maven_Framework
 
 # 📋 Test Scenarios Covered
 
-### Login Module
-
-- Valid Login
-- Login Validation
-
-### Search Module
-
-- Search Product
-- Verify Search Results
-
-### Product Module
-
-- Open Product Details
-- Verify Product Information
-
-### Cart Module
-
-- Add Product to Cart
-- Verify Cart Contents
-
----
-
-# 🚀 Execution Commands
-
-### Run Complete Test Suite
-
-```bash
-mvn clean test
-```
-
-### Run Through TestNG
-
-```bash
-mvn test
-```
-
-### Run Cucumber Scenarios
-
-```bash
-mvn test -Dcucumber.filter.tags="@Smoke"
-```
+| Scenario | Tag |
+|---|---|
+| Search for a laptop, add it to the cart and reach the sign-in page at checkout | `@E2E` |
+| The same journey for an iPhone 15 | `@E2E` |
+| Search for something that does not exist and see the "no results" message | `@Negative` |
+| Click "Add to cart" 5 times quickly and check the cart count | `@EdgeCase` |
 
 ---
 
@@ -266,15 +266,7 @@ Navigate To Amazon
       │
       ▼
 
-Login User
-      │
-      ▼
-
 Search Product
-      │
-      ▼
-
-Open Product
       │
       ▼
 
@@ -283,6 +275,10 @@ Add To Cart
       ▼
 
 Validate Cart
+      │
+      ▼
+
+Checkout To Sign-in
       │
       ▼
 

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Store</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #2b2a33; background: #f6f5fa; }
+  .note { background: #2b2a33; color: #fff; padding: 6px 20px; font-size: 14px; }
+  header { display: flex; gap: 20px; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #dddbe6; }
+  header a { color: inherit; text-decoration: none; }
+  #nav-logo-sprites { font-weight: 700; font-size: 20px; }
+  form { display: flex; gap: 8px; flex: 1; }
+  input { font: inherit; padding: 8px 12px; border: 1px solid #a9a6ba; border-radius: 6px; flex: 1; min-width: 0; }
+  button { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; background: #51449e; color: #fff; cursor: pointer; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 20px; }
+  .card { background: #fff; border: 1px solid #dddbe6; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .sponsored { font-size: 13px; color: #6a677b; }
+  .a-icon-star { font-style: normal; color: #9a5b00; }
+  .login { max-width: 360px; margin: 40px auto; }
+  .login input { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 14px; }
+</style>
+</head>
+<body>
+<div class="note">Local practice shop for test automation. It is not a real store and nothing here can be bought.</div>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+const params = new URLSearchParams(location.search);
+const cart = JSON.parse(sessionStorage.getItem('cart') || '[]');
+const products = ['Laptop 14 inch', 'Laptop 16 inch', 'iPhone 15 case', 'iPhone 15 charger', 'Headphones wireless', 'Headphones wired', 'Desk lamp'];
+const element = (tag, properties = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+};
+
+const count = element('span', { id: 'nav-cart-count', textContent: cart.length });
+const query = element('input', { id: 'twotabsearchtextbox', name: 'k', value: params.get('k') || '', ariaLabel: 'Search products' });
+const search = element('form', { action: '/s' }, query, element('button', { id: 'nav-search-submit-button', type: 'submit', textContent: 'Search' }));
+const header = element('header', {}, element('a', { id: 'nav-logo-sprites', href: '/', textContent: 'Demo Store' }), search,
+  element('a', { href: '/gp/cart/view.html' }, 'Cart: ', count));
+const main = element('main');
+
+function results(text) {
+  document.title = 'Demo Store : ' + text;
+  const found = products.filter(name => name.toLowerCase().includes(text.toLowerCase()));
+  if (!found.length) main.append(element('p', { textContent: 'No results for your search query. Try checking your spelling.' }));
+  found.forEach((name, index) => {
+    const add = element('button', { type: 'button', textContent: 'Add to cart' });
+    add.addEventListener('click', () => {
+      cart.push(name);
+      sessionStorage.setItem('cart', JSON.stringify(cart));
+      count.textContent = cart.length;
+    });
+    const card = element('div', { className: 'card' },
+      ...(index === 0 ? [element('span', { className: 'sponsored', textContent: 'Sponsored' })] : []),
+      element('h2', { textContent: name }), element('p', {}, element('i', { className: 'a-icon-star', textContent: '4.5 out of 5 stars' })), add);
+    card.dataset.componentType = 's-search-result';
+    main.append(card);
+  });
+}
+
+function cartPage() {
+  document.title = 'Demo Store cart';
+  main.append(element('h1', { textContent: 'Shopping Cart' }));
+  cart.forEach(name => main.append(element('div', { className: 'card' }, element('span', { className: 'a-truncate-cut', textContent: name }))));
+  const checkout = element('button', { type: 'button', name: 'proceedToRetailCheckout', textContent: 'Proceed to checkout' });
+  checkout.addEventListener('click', () => { location.href = '/ap/signin'; });
+  if (cart.length) main.append(checkout);
+}
+
+function signIn() {
+  document.title = 'Demo Store sign in';
+  main.append(element('div', { className: 'card login' }, element('h1', { textContent: 'Sign in or create account' }),
+    element('label', { htmlFor: 'ap_email', textContent: 'Email or mobile phone number' }), element('input', { id: 'ap_email' }),
+    element('button', { id: 'continue', type: 'button', textContent: 'Continue' })));
+}
+
+if (location.pathname === '/ap/signin') signIn();
+else {
+  app.append(header);
+  if (location.pathname === '/s') results(params.get('k') || '');
+  else if (location.pathname === '/gp/cart/view.html') cartPage();
+  else main.append(element('h1', { textContent: 'Search for a product to begin' }), element('p', { textContent: 'Try Laptop, iPhone 15 or Headphones.' }));
+}
+app.append(main);
+</script>
+</body>
+</html>
