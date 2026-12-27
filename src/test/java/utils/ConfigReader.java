@@ -20,6 +20,12 @@ public class ConfigReader {
     }
 
     public static String getProperty(String key) {
-        return properties.getProperty(key);
+        // A value given on the command line (-Dkey=value) wins over the file.
+        return System.getProperty(key, properties.getProperty(key));
+    }
+
+    /** The address of the site under test, always ending with a slash. */
+    public static String getBaseUrl() {
+        return "live".equalsIgnoreCase(getProperty("site")) ? getProperty("url") : DemoSite.url() + "/";
     }
 }

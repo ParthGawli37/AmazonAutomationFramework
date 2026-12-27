@@ -6,8 +6,7 @@ Feature: Amazon India E-Commerce End-to-End Test Flow
     When I search for a valid product "<Product>"
     Then I verify the search results are displayed
     When I select the first product from the results
-    Then I verify the product detail page loads correctly
-    When I add the product to the cart
+    And I add the product to the cart
     Then I verify the success confirmation is displayed
     And I verify the cart count updates correctly
     When I proceed to checkout by clicking Buy Now
@@ -23,11 +22,11 @@ Feature: Amazon India E-Commerce End-to-End Test Flow
     Given I navigate to the Amazon India application
     When I search for an invalid product "xyzabc123 random"
     Then I verify the no results message is displayed
-    
-   @EdgeCase @TC14
+
+  @EdgeCase @TC14
   Scenario: Rapidly click Add to Cart multiple times
     Given I navigate to the Amazon India application
     When I search for a valid product "Headphones"
     And I select the first product from the results
     And I rapidly click the Add to Cart button 5 times
-    Then I verify the cart count updates to reflect multiple additions accurately 
+    Then I verify the cart count updates to reflect multiple additions accurately

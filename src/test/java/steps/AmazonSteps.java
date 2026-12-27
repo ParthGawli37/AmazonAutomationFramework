@@ -3,19 +3,20 @@ package steps;
 import base.BaseClass;
 import pages.HomePage;
 import pages.LoginPage;
-import pages.ProductDetailPage;
 import pages.SearchResultsPage;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.Assert;
+import utils.ConfigReader;
 
 public class AmazonSteps extends BaseClass {
     
     HomePage homePage;
-    ProductDetailPage pdp;
     LoginPage loginPage;
     SearchResultsPage searchResultsPage;
+    String searchedProduct;
 
     // ==========================================
     // E2E HAPPY PATH SCENARIOS (HOVER FLOW)
@@ -23,19 +24,21 @@ public class AmazonSteps extends BaseClass {
 
     @Given("I navigate to the Amazon India application")
     public void i_navigate_to_the_amazon_india_application() {
-        getDriver().get("https://www.amazon.in/");
+        getDriver().get(ConfigReader.getBaseUrl());
         homePage = new HomePage(getDriver());
         homePage.verifyHomePageLoads();
     }
 
     @When("I search for a valid product {string}")
     public void i_search_for_a_valid_product(String product) {
+        searchedProduct = product;
         homePage.searchForProduct(product);
     }
 
     @Then("I verify the search results are displayed")
     public void i_verify_the_search_results_are_displayed() {
-        Assert.assertTrue(getDriver().getTitle().contains("Amazon.in :"), "Search results page title mismatch.");
+        Assert.assertTrue(waitUntil(ExpectedConditions.titleContains(searchedProduct)),
+                "Search results page title mismatch: " + getDriver().getTitle());
     }
 
     @When("I select the first product from the results")
@@ -51,12 +54,6 @@ public class AmazonSteps extends BaseClass {
         // Note: No window switching needed in this flow!
     }
 
-    @Then("I verify the product detail page loads correctly")
-    public void i_verify_the_pdp_loads() {
-        // Skipped because we are no longer opening the PDP in this flow
-        System.out.println("Skipping PDP validation as per new hover flow.");
-    }
-
     @When("I add the product to the cart")
     public void i_add_product_to_cart() {
         // 3. Click the Add to Cart button directly from the search results
@@ -65,9 +62,7 @@ public class AmazonSteps extends BaseClass {
 
     @Then("I verify the success confirmation is displayed")
     public void i_verify_success_confirmation() {
-        // Wait briefly for UI to catch up after clicking Add to Cart
-        try { Thread.sleep(1500); } catch (InterruptedException e) {}
-        System.out.println("Product added to cart directly from search results.");
+        Assert.assertTrue(isCartFilled(), "The product was not added to the cart.");
     }
 
     @Then("I verify the cart count updates correctly")
@@ -79,7 +74,7 @@ public class AmazonSteps extends BaseClass {
     public void i_proceed_to_checkout() {
         // Since we are skipping the PDP, we must navigate to Cart to proceed to checkout
         // Assuming we need to click the cart icon first to get to checkout
-        getDriver().get("https://www.amazon.in/gp/cart/view.html");
+        getDriver().get(ConfigReader.getBaseUrl() + "gp/cart/view.html");
         
         // Initialize a quick generic cart page click to proceed
         try {
@@ -93,7 +88,8 @@ public class AmazonSteps extends BaseClass {
     public void i_am_navigated_to_login() {
         loginPage = new LoginPage(getDriver());
         Assert.assertTrue(loginPage.isSignInPageDisplayed(), "User was not navigated to Sign-In page.");
-        Assert.assertTrue(getDriver().getCurrentUrl().startsWith("https://www.amazon.in/ap/signin"), "Secure URL mismatch. Not on HTTPS Sign-In page.");
+        Assert.assertTrue(getDriver().getCurrentUrl().startsWith(ConfigReader.getBaseUrl() + "ap/signin"),
+                "Not on the sign-in page: " + getDriver().getCurrentUrl());
     }
 
     // ==========================================
@@ -126,9 +122,13 @@ public class AmazonSteps extends BaseClass {
 
     @Then("I verify the cart count updates to reflect multiple additions accurately")
     public void i_verify_the_cart_count_updates_to_reflect_multiple_additions_accurately() {
-        try { Thread.sleep(2000); } catch (InterruptedException e) {} 
+        isCartFilled();
         
         int count = Integer.parseInt(homePage.getCartCount());
         Assert.assertTrue(count >= 1, "Cart count did not register multiple rapid clicks! Count is: " + count);
+    }
+
+    private boolean isCartFilled() {
+        return waitUntil(driver -> !homePage.getCartCount().isBlank() && !"0".equals(homePage.getCartCount()));
     }
 }

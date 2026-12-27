@@ -1,6 +1,7 @@
 package pages;
 
 import base.BaseClass;
+import org.testng.Assert;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -25,7 +26,7 @@ public class HomePage extends BaseClass {
     private WebElement cartCount;
 
     public void verifyHomePageLoads() {
-        isElementDisplayed(amazonLogo);
+        Assert.assertTrue(isElementDisplayed(amazonLogo), "The home page did not load.");
     }
 
     public void searchForProduct(String productName) {
